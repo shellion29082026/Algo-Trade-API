@@ -16,8 +16,11 @@ const fail = (status, message, extra) => Object.assign(new Error(message), { sta
 
 export function createApp(opts = {}) {
   const env = opts.env ?? process.env, prod = env.NODE_ENV === 'production' || !!env.VERCEL, now = opts.now ?? Date.now, brand = env.BRAND_NAME || 'Tarnwell';
-  const missing = prod ? [!env.DATABASE_URL && !opts.store && 'DATABASE_URL', !env.SMTP_HOST && !opts.mailer && 'SMTP_HOST', (env.APP_SECRET ?? '').length < 32 && 'APP_SECRET (32 or more characters)', !env.APP_ORIGIN && 'APP_ORIGIN'].filter(Boolean) : [];
-  const store = opts.store ?? (env.DATABASE_URL ? pgStore(env.DATABASE_URL) : memoryStore()), mailer = opts.mailer ?? smtpMailer(env) ?? consoleMailer(), kyc = opts.kyc ?? mockKyc(), secret = env.APP_SECRET || randomBytes(32).toString('hex'), dummy = hashPass('not-a-real-password');
+  // For testing only: with TEST_OTP set, every code is this one and no email is sent. Delete the setting before real users join.
+  const testOtp = /^\d{6}$/.test(env.TEST_OTP ?? '') ? env.TEST_OTP : '', newCode = () => testOtp || String(randomInt(0, 1e6)).padStart(6, '0');
+  if (testOtp) console.warn('WARNING: TEST_OTP is on. Anyone can sign in with the test code. Do not use with real customers or money.');
+  const missing = prod ? [!env.DATABASE_URL && !opts.store && 'DATABASE_URL', !env.SMTP_HOST && !opts.mailer && !testOtp && 'SMTP_HOST', (env.APP_SECRET ?? '').length < 32 && 'APP_SECRET (32 or more characters)', !env.APP_ORIGIN && 'APP_ORIGIN'].filter(Boolean) : [];
+  const store = opts.store ?? (env.DATABASE_URL ? pgStore(env.DATABASE_URL) : memoryStore()), mailer = testOtp ? { send: async () => {} } : opts.mailer ?? smtpMailer(env) ?? consoleMailer(), kyc = opts.kyc ?? mockKyc(), secret = env.APP_SECRET || randomBytes(32).toString('hex'), dummy = hashPass('not-a-real-password');
   const origins = (env.APP_ORIGIN ?? '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
   let ready; const init = () => (ready ??= store.init().catch(e => { ready = undefined; throw e; }));
   const mac = s => createHmac('sha256', secret).update(s).digest('hex'), codeHash = (id, code) => mac(`${id}:${code}`);
@@ -39,7 +42,7 @@ export function createApp(opts = {}) {
   const setCookie = (r, v, age) => r.append('Set-Cookie', `sid=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${prod ? '; Secure' : ''}`);
   const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kyc: u.kyc, accepted: u.accepted ?? 0 });
   async function send(to, m) { try { await mailer.send({ to, ...m }); } catch (e) { console.error('Email failed:', e.code ?? e.message); throw fail(502, 'We could not send the email. Try again in a minute.'); } }
-  async function challenge(mail, purpose, data, deliver = true) { const id = randomUUID(), code = String(randomInt(0, 1e6)).padStart(6, '0'); await store.addChallenge({ id, email: mail, purpose, code: codeHash(id, code), expires: now() + CODE_MIN * MIN, sent: now(), data }); if (deliver) await send(mail, codeMail({ brand, code, purpose, minutes: CODE_MIN })); return id; }
+  async function challenge(mail, purpose, data, deliver = true) { const id = randomUUID(), code = newCode(); await store.addChallenge({ id, email: mail, purpose, code: codeHash(id, code), expires: now() + CODE_MIN * MIN, sent: now(), data }); if (deliver) await send(mail, codeMail({ brand, code, purpose, minutes: CODE_MIN })); return id; }
   async function verify(id, code, purposes) {
     const c = await store.challenge(String(id ?? '')); if (!c || !purposes.includes(c.purpose) || c.expires < now()) throw fail(400, 'This code has expired. Ask for a new one.');
     if ((await store.tryChallenge(c.id)) > 5) { await store.takeChallenge(c.id); throw fail(400, 'Too many wrong codes. Ask for a new one.'); }
@@ -50,7 +53,7 @@ export function createApp(opts = {}) {
   async function who(q) { const raw = cookie(q); if (!raw) return null; const s = await store.session(mac(raw)); if (!s || s.expires < now() || s.seen < now() - IDLE) return null; const u = await store.user(s.user_id); if (!u) return null; if (now() - s.seen > 5 * MIN) await store.seen(s.id, now()); return { s, u }; }
   const auth = fn => R(async (q, r) => { const a = await who(q); if (!a) throw fail(401, 'Sign in to continue.'); await fn(q, r, a); });
 
-  app.get('/api/health', R(async (_q, r) => r.json({ ok: true, store: store.kind })));
+  app.get('/api/health', R(async (_q, r) => r.json({ ok: true, store: store.kind, ...(testOtp && { testCode: true }) })));
   app.post('/api/auth/register', R(async (q, r) => {
     const e = email(q.body.email), name = text(q.body.name, 'name'), country = text(q.body.country, 'country'), p = pass(q.body.password); await limit(`reg:${q.ip}`, 10, 60 * MIN); await limit(`mail:${e}`, 6, 30 * MIN);
     if (q.body.accepted !== true) throw fail(400, 'Accept the risk disclosure to continue.');
@@ -71,7 +74,7 @@ export function createApp(opts = {}) {
   }));
   app.post('/api/auth/resend', R(async (q, r) => {
     const c = await store.challenge(String(q.body.challenge ?? '')); if (!c) throw fail(400, 'Start again to get a new code.'); if (now() - c.sent < 30000) throw fail(429, 'Wait 30 seconds before asking again.'); await limit(`mail:${c.email}`, 6, 30 * MIN);
-    const real = c.purpose === 'register' ? !!c.data : c.purpose === 'reset' ? !!(await store.userByEmail(c.email)) : c.purpose.startsWith('staff-') ? !!Object.keys((await store.staffByEmail(c.email))?.roles ?? {}).length : true, code = String(randomInt(0, 1e6)).padStart(6, '0'); await store.setChallenge(c.id, { code: codeHash(c.id, code), expires: now() + CODE_MIN * MIN, sent: now(), tries: 0 }); if (real) await send(c.email, codeMail({ brand, code, purpose: c.purpose, minutes: CODE_MIN })); r.json({ ok: true });
+    const real = c.purpose === 'register' ? !!c.data : c.purpose === 'reset' ? !!(await store.userByEmail(c.email)) : c.purpose.startsWith('staff-') ? !!Object.keys((await store.staffByEmail(c.email))?.roles ?? {}).length : true, code = newCode(); await store.setChallenge(c.id, { code: codeHash(c.id, code), expires: now() + CODE_MIN * MIN, sent: now(), tries: 0 }); if (real) await send(c.email, codeMail({ brand, code, purpose: c.purpose, minutes: CODE_MIN })); r.json({ ok: true });
   }));
   app.post('/api/auth/forgot', R(async (q, r) => { const e = email(q.body.email); await limit(`forgot:${q.ip}`, 10, 60 * MIN); await limit(`mail:${e}`, 6, 30 * MIN); const u = await store.userByEmail(e); r.json({ challenge: await challenge(e, 'reset', null, !!u?.verified) }); }));
   app.post('/api/auth/reset', R(async (q, r) => { await limit(`code:${q.ip}`, 40, 15 * MIN); const p = pass(q.body.password), c = await verify(q.body.challenge, q.body.code, ['reset']), u = await store.userByEmail(c.email); if (!u) throw fail(400, 'This code has expired. Ask for a new one.'); await store.setUser(u.id, { pass: await hashPass(p) }); await store.dropSessions(u.id); await start(r, q, u); log(u.id, 'password-reset'); r.json({ user: pub(u) }); }));
