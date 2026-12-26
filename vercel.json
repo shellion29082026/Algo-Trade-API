@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "echo Nothing to build",
+  "outputDirectory": "vercel-static",
+  "functions": { "api/index.js": { "maxDuration": 30, "includeFiles": "server/**" } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}
