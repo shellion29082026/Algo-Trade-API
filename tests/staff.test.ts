@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { Worker } from '../server/worker';
 import { startData } from '../packages/admin/clean';
 const PASS = 'a-long-enough-password', SECRET = 's'.repeat(40), DB = process.env.TEST_DATABASE_URL;
-let base = '', server: Server, w: Worker, app: any, store: any, clock = Date.now(), mails: { to: string; subject: string; text: string }[] = [];
+let base = '', server: Server, w: Worker, app: any, store: any, clock = Date.UTC(2026, 11, 26, 3, 0), mails: { to: string; subject: string; text: string }[] = [];
 const env = { OWNER_EMAIL: 'owner@example.com', OWNER_NAME: 'Olive Owner', APP_SECRET: SECRET, BRAND_NAME: 'Tarnwell' };
 class Browser {
   jar: Record<string, string> = {};

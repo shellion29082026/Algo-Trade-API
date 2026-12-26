@@ -54,13 +54,23 @@ The trader app is then at the main address, and the others at `/firm/`, `/platfo
 
 ## Web apps on Vercel, backend on the VPS
 
-The backend cannot run on Vercel, because Vercel only runs code while a request is open.
-
 1. Do steps 1 to 5 above without `npm run add-web`, on an address such as `api.yourfirm.com`.
 2. Follow "Put it on Vercel" in each web folder.
 3. In `.env` here, set `APP_ORIGIN` to all web addresses, `STAFF_URLS`, `LIVE_URL=wss://api.yourfirm.com/live` and `CLIENT_IP_HEADER=x-vercel-forwarded-for`.
 
-Vercel's extra preview addresses will not work unless you add them to `APP_ORIGIN`. This setup has not been tried on Vercel itself yet.
+Vercel's extra preview addresses will not work unless you add them to `APP_ORIGIN`.
+
+## This backend on Vercel (practice trading)
+
+Vercel only runs code while a request is open. So trading there is **practice**: each time a trader's app asks, the mock market and every account catch up to the present. While nobody has a trader app open, nothing trades, and after a long gap at most 720 simulated minutes are caught up at once. Protective stops therefore only work while an app is open. Never connect a real broker in this mode.
+
+After changing `server/` or `packages/core`, run `npm run build:worker` and commit `api/_practice/practice.mjs`, because Vercel does not build it.
+
+1. Choose this folder as the Root Directory in Vercel. `vercel.json` holds the rest.
+2. In Vercel's settings, add `DATABASE_URL`, `APP_SECRET`, `APP_ORIGIN`, `OWNER_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` and `CLIENT_IP_HEADER=x-vercel-forwarded-for`. Then deploy again.
+   To test without email, set `TEST_OTP=123456` instead of the SMTP settings. Every code is then 123456. Delete it before real users join.
+3. Open `/api/health`. It names anything that is missing.
+4. For real trading, run `npm start` on a VPS with the same `DATABASE_URL`, `APP_SECRET` and `APP_ORIGIN`. Then set `LIVE_URL=wss://its-address/live` in Vercel. Practice stops and the VPS continues the same accounts.
 
 ## Email
 
@@ -92,5 +102,6 @@ Before any real order is possible:
 ## Folders
 
 - `server` sign-in, staff API, trading worker, email, KYC and storage
+- `api`, `vercel.json` and `vercel-static` only for Vercel
 - `packages/core` trading logic: exchange, broker, strategies, risk, engine, backtest, AI scorer. The web folders hold a copy in `src/shared/core`, so make changes in both
 - `packages/admin` what a new installation starts with. Run `npm run start-data` after changing it

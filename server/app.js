@@ -25,6 +25,7 @@ export function createApp(opts = {}) {
   let ready; const init = () => (ready ??= store.init().catch(e => { ready = undefined; throw e; }));
   const mac = s => createHmac('sha256', secret).update(s).digest('hex'), codeHash = (id, code) => mac(`${id}:${code}`);
   const world = opts.world ?? createWorld(store, env, now), staffUrls = Object.fromEntries((env.STAFF_URLS ?? '').split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[1])), appLink = a => staffUrls[a] ?? (prod ? `${origins[0]}/${a}/` : `http://localhost:${{ firm: 5174, platform: 5175, ops: 5176 }[a]}/`);
+  const shared = { store, world, secret, env, now, init }, practice = opts.Practice && !missing.length ? new opts.Practice(shared) : null;
   const app = express(), ipHeader = env.CLIENT_IP_HEADER;
   // Behind another host's proxy, every visitor would look like one address. This reads the real one from a header that proxy sets.
   if (ipHeader) app.use((q, _r, next) => { const v = q.get(ipHeader)?.split(',')[0].trim(); if (v && isIP(v)) Object.defineProperty(q, 'ip', { value: v }); next(); }); app.disable('x-powered-by'); app.set('trust proxy', Number(env.TRUST_PROXY ?? (prod ? 1 : 0)));
@@ -53,7 +54,7 @@ export function createApp(opts = {}) {
   async function who(q) { const raw = cookie(q); if (!raw) return null; const s = await store.session(mac(raw)); if (!s || s.expires < now() || s.seen < now() - IDLE) return null; const u = await store.user(s.user_id); if (!u) return null; if (now() - s.seen > 5 * MIN) await store.seen(s.id, now()); return { s, u }; }
   const auth = fn => R(async (q, r) => { const a = await who(q); if (!a) throw fail(401, 'Sign in to continue.'); await fn(q, r, a); });
 
-  app.get('/api/health', R(async (_q, r) => r.json({ ok: true, store: store.kind, ...(testOtp && { testCode: true }) })));
+  app.get('/api/health', R(async (_q, r) => r.json({ ok: true, store: store.kind, ...(testOtp && { testCode: true }), ...(practice && { trading: 'practice' }) })));
   app.post('/api/auth/register', R(async (q, r) => {
     const e = email(q.body.email), name = text(q.body.name, 'name'), country = text(q.body.country, 'country'), p = pass(q.body.password); await limit(`reg:${q.ip}`, 10, 60 * MIN); await limit(`mail:${e}`, 6, 30 * MIN);
     if (q.body.accepted !== true) throw fail(400, 'Accept the risk disclosure to continue.');
@@ -84,7 +85,9 @@ export function createApp(opts = {}) {
   app.post('/api/stepup', auth(async (_q, r, { u }) => { await limit(`mail:${u.email}`, 6, 30 * MIN); r.json({ challenge: await challenge(u.email, 'stepup', { user: u.id }) }); }));
   app.post('/api/stepup/verify', auth(async (q, r, { u }) => { const c = await verify(q.body.challenge, q.body.code, ['stepup']); if (c.data?.user !== u.id) throw fail(400, 'This code has expired. Ask for a new one.'); const action = text(q.body.action ?? 'change', 'action'); log(u.id, 'stepup', action); r.json({ ok: true, proof: ticket(secret, { k: 'proof', u: u.id, a: action, n: randomUUID(), e: now() + 5 * MIN }) }); }));
   // The trading worker may run on another address, so the browser shows it a short-lived pass instead of the cookie.
-  app.post('/api/live', auth(async (_q, r, { u, s }) => r.json({ url: env.LIVE_URL || '', pass: ticket(secret, { k: 'live', u: u.id, s: s.id, e: now() + MIN }) })));
+  app.post('/api/live', auth(async (_q, r, { u, s }) => r.json({ ...(practice && { poll: true }), url: env.LIVE_URL || '', pass: ticket(secret, { k: 'live', u: u.id, s: s.id, e: now() + MIN }) })));
+  // Practice trading, for hosts that only run code during a request. The app asks every few seconds instead of keeping a line open.
+  if (practice) for (const k of ['poll', 'ask']) app.post(`/api/live/${k}`, auth(async (q, r, { u }) => { if (k === 'ask') await limit(`ask:${u.id}`, 240, MIN); r.json(await practice[k](u, q.body ?? {})); }));
   app.get('/api/brand', R(async (_q, r) => { const f = (await world.read('firm')).data, d = f.disclosures; r.json({ name: f.published.name, accent: f.published.accent, set: !!f.published.at, tagline: f.brand.tagline, support: f.brand.support, theme: f.brand.theme, risk: { version: d[0].version, text: d[0].text } }); }));
   app.post('/api/disclosure', auth(async (q, r, { u }) => { const v = (await world.read('firm')).data.disclosures[0].version; if (q.body.version !== v) throw fail(409, 'The disclosure has changed. Read the latest one.'); await store.setUser(u.id, { accepted: v }); log(u.id, 'accepted-disclosure', String(v)); r.json({ user: pub({ ...u, accepted: v }) }); }));
   app.get('/api/support', auth(async (_q, r, { u }) => { const t = (await world.read('firm')).data.tickets.filter(x => x.trader === traderCode(u.id)); r.json({ tickets: t.map(({ trader: _t, level: _l, ...x }) => x) }); }));
@@ -102,5 +105,5 @@ export function createApp(opts = {}) {
   staffRoutes(app, { store, world, env, now, R, fail, limit, email, pass, text, challenge, verify, hashPass, checkPass, dummy, mac, send, brand, prod, appLink });
   app.use('/api', (_q, _r, next) => next(fail(404, 'Not found.')));
   app.use((e, _q, r, _n) => { const s = e.status ?? 500; if (!e.shown && s >= 500) console.error(e); r.status(s).json({ error: e.shown ? e.message : s === 413 ? 'That is too large to save.' : s < 500 ? 'The request could not be read.' : 'Something went wrong on the server. Try again.' }); });
-  return Object.assign(app, { shared: { store, world, secret, env, now, init } });
+  return Object.assign(app, { shared });
 }

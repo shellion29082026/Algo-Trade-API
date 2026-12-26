@@ -30,5 +30,14 @@ describe('account', () => {
   it('runs mock KYC', async () => { expect((await call('POST', '/api/kyc/start')).user.kyc).toBe('review'); clock += 7000; expect((await call('GET', '/api/me')).user.kyc).toBe('verified'); });
   it('will not accept a sign-in code for a protected change', async () => { clock += 31 * 60000; const l = await call('POST', '/api/auth/login', { email: 'one@example.com', password: 'another-long-password' }); expect((await call('POST', '/api/stepup/verify', { challenge: l.challenge, code: code(), action: 'go live' })).status).toBe(400); const s = await call('POST', '/api/stepup'); expect((await call('POST', '/api/stepup/verify', { challenge: s.challenge, code: code(), action: 'go live' })).status).toBe(200); });
   it('refuses to run in production without its settings', async () => { const app = createApp({ env: { NODE_ENV: 'production' } }), s = app.listen(0); const r = await fetch(`http://127.0.0.1:${s.address().port}/api/health`); expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/DATABASE_URL.*SMTP_HOST.*APP_SECRET.*APP_ORIGIN/); s.close(); });
+  it('accepts only the test code when TEST_OTP is set, and sends no email', async () => {
+    const sent = [], o = 'https://ok.example', e = { NODE_ENV: 'production', APP_SECRET: 'x'.repeat(32), APP_ORIGIN: o, OWNER_EMAIL: 'owner@ok.example', TEST_OTP: '123456' };
+    const s = createApp({ env: e, store: memoryStore(), mailer: { send: async m => { sent.push(m); } } }).listen(0), b = `http://127.0.0.1:${s.address().port}/api`;
+    const go = async (p, d) => { const r = await fetch(b + p, { method: 'POST', headers: { 'Content-Type': 'application/json', origin: o }, body: JSON.stringify(d) }); return [r.status, await r.json()]; };
+    expect((await (await fetch(b + '/health')).json()).testCode).toBe(true);
+    const [, c] = await go('/auth/register', { email: 'test@example.com', name: 'Test User', country: 'India', password: PASS, accepted: true }); expect(c.challenge).toBeTruthy();
+    expect((await go('/auth/verify', { challenge: c.challenge, code: '654321' }))[0]).toBe(400);
+    expect((await go('/auth/verify', { challenge: c.challenge, code: '123456' }))[0]).toBe(200); expect(sent).toEqual([]); s.close();
+  });
   it('refuses changing requests from another site in production', async () => { const app = createApp({ env: { NODE_ENV: 'production', APP_SECRET: 'x'.repeat(32), APP_ORIGIN: 'https://ok.example' }, store: memoryStore(), mailer: { send: async () => {} } }), s = app.listen(0), u = `http://127.0.0.1:${s.address().port}/api/auth/logout`, go = o => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', origin: o }, body: '{}' }).then(r => r.status); expect(await go('https://bad.example')).toBe(403); expect(await go('https://ok.example')).toBe(200); s.close(); });
 });
