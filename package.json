@@ -1,0 +1,32 @@
+{
+  "name": "backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "npm run build:worker && node --env-file-if-exists=.env server/index.js",
+    "build": "tsc --noEmit && npm run build:worker",
+    "build:worker": "node scripts/build-worker.mjs",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "add-web": "node scripts/add-web.mjs",
+    "test": "vitest run",
+    "start-data": "node scripts/start-data.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "nodemailer": "^11.2.1",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "smtp-server": "^3.23.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

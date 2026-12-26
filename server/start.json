@@ -1,0 +1,928 @@
+{
+ "blank": {
+  "v": 0,
+  "latest": null,
+  "live": null,
+  "keys": {},
+  "mine": null,
+  "seq": 0,
+  "started": 0,
+  "me": {},
+  "staff": [],
+  "brand": {},
+  "published": {},
+  "stores": [],
+  "traders": [],
+  "countries": [],
+  "cleared": {},
+  "product": {},
+  "offers": [],
+  "policy": {},
+  "policies": [],
+  "firmStop": {},
+  "stopLog": [],
+  "connections": [],
+  "disclosures": [],
+  "tickets": [],
+  "invoices": [],
+  "charge": {},
+  "firms": [],
+  "registry": [],
+  "models": [],
+  "coverage": [],
+  "connectors": [],
+  "rules": [],
+  "ceilings": {},
+  "release": {},
+  "flags": [],
+  "temp": [],
+  "incidents": [],
+  "stops": [],
+  "recon": [],
+  "feeds": [],
+  "practised": {},
+  "approvals": [],
+  "audit": []
+ },
+ "platform": {
+  "seq": 1,
+  "latest": "1.0",
+  "firms": [],
+  "invoices": [],
+  "temp": [],
+  "incidents": [],
+  "stops": [],
+  "recon": [],
+  "approvals": [],
+  "practised": {},
+  "cleared": {
+   "Australia": [],
+   "France": [],
+   "Germany": [],
+   "Ghana": [],
+   "India": [],
+   "Japan": [],
+   "Kenya": [],
+   "Nigeria": [],
+   "Singapore": [],
+   "South Africa": [],
+   "United Arab Emirates": [],
+   "United Kingdom": [],
+   "United States": [],
+   "Other": []
+  },
+  "registry": [
+   {
+    "id": "trend-breakout",
+    "name": "Trend breakout",
+    "version": "1.0",
+    "family": "Trend",
+    "markets": "Futures, Equities, Commodities, Crypto, Options",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   },
+   {
+    "id": "range-return",
+    "name": "Range return",
+    "version": "1.0",
+    "family": "Range",
+    "markets": "Forex, Commodities, Bonds, Equities",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   },
+   {
+    "id": "session-momentum",
+    "name": "Session momentum",
+    "version": "1.0",
+    "family": "Trend",
+    "markets": "Forex, Equities, Futures, Bonds",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   },
+   {
+    "id": "volatility-fade",
+    "name": "Volatility fade",
+    "version": "1.0",
+    "family": "Volatility",
+    "markets": "Crypto, Futures, Commodities",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   },
+   {
+    "id": "relative-value",
+    "name": "Relative value",
+    "version": "1.0",
+    "family": "Pairs",
+    "markets": "Equities, Forex, Crypto",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   },
+   {
+    "id": "options-buyer",
+    "name": "Options buyer",
+    "version": "1.0",
+    "family": "Options",
+    "markets": "Options",
+    "shown": true,
+    "gate": 0,
+    "stage": "Research",
+    "evidence": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ],
+    "hash": "Not recorded",
+    "author": "vendor"
+   }
+  ],
+  "models": [
+   {
+    "id": "scorer",
+    "name": "Setup scorer",
+    "version": "1.0",
+    "job": "Scores trade setups",
+    "compared": "Trained on invented prices only",
+    "drift": 0,
+    "stage": "Shadow",
+    "previous": ""
+   }
+  ],
+  "coverage": [
+   {
+    "id": "Indian equities and derivatives",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "US equities",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "US options and futures",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "UK and European equities",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Forex, spot and CFDs",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Crypto spot",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Crypto perpetuals",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Metals and energy",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Agricultural commodities",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Pending",
+     "Pending",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Government bonds",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Corporate bonds",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Missing",
+     "Pending",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Gulf equities",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "Asia-Pacific equities",
+    "parts": [
+     "Pending",
+     "Ready",
+     "Ready",
+     "Pending",
+     "Pending",
+     "Ready",
+     "Pending"
+    ]
+   },
+   {
+    "id": "African equities",
+    "parts": [
+     "Missing",
+     "Pending",
+     "Pending",
+     "Pending",
+     "Missing",
+     "Pending",
+     "Missing"
+    ]
+   }
+  ],
+  "connectors": [
+   {
+    "id": "Mock broker",
+    "kind": "Simulator",
+    "markets": "All markets, no real orders",
+    "ok": 6,
+    "of": 6,
+    "state": "Healthy",
+    "signs": {
+     "Technical": true,
+     "Security": true,
+     "Legal": false,
+     "Operations guide": false
+    }
+   }
+  ],
+  "rules": [
+   {
+    "id": "in-tags",
+    "country": "India",
+    "topic": "Order tags",
+    "rule": "Automated orders carry an exchange ID",
+    "control": "A tag is added to every order",
+    "source": "SEBI, Feb 2025",
+    "state": "Review"
+   },
+   {
+    "id": "in-host",
+    "country": "India",
+    "topic": "Hosting",
+    "rule": "Vendor strategies run on the broker's servers",
+    "control": "Deployment locked to the firm's data centre",
+    "source": "NSE circulars",
+    "state": "Review"
+   },
+   {
+    "id": "in-emp",
+    "country": "India",
+    "topic": "Vendor status",
+    "rule": "Algo providers must be empanelled",
+    "control": "Go-live gate",
+    "source": "SEBI and NSE",
+    "state": "Review"
+   },
+   {
+    "id": "in-hidden",
+    "country": "India",
+    "topic": "Hidden logic",
+    "rule": "Extra registration, and again when logic changes",
+    "control": "Registry path for hidden logic",
+    "source": "SEBI, Feb 2025",
+    "state": "Review"
+   },
+   {
+    "id": "in-ip",
+    "country": "India",
+    "topic": "Fixed address",
+    "rule": "Limited to investors who code their own algos",
+    "control": "Not offered to normal traders",
+    "source": "NSE, Nov 2026",
+    "state": "Review"
+   },
+   {
+    "id": "eu-resp",
+    "country": "EU",
+    "topic": "Responsibility",
+    "rule": "The firm stays responsible for vendor algorithms",
+    "control": "Firm-owned stop switch",
+    "source": "ESMA briefing, Feb 2026",
+    "state": "Review"
+   },
+   {
+    "id": "uk-auto",
+    "country": "UK",
+    "topic": "Full automation",
+    "rule": "May count as investment management",
+    "control": "Automation can be limited to \"Ask me first\"",
+    "source": "FCA copy trading page",
+    "state": "Review"
+   }
+  ],
+  "ceilings": {
+   "Equities": [
+    2,
+    5,
+    2,
+    5,
+    2,
+    3
+   ],
+   "Futures": [
+    2,
+    5,
+    4,
+    3,
+    1,
+    2
+   ],
+   "Options": [
+    2,
+    5,
+    3,
+    3,
+    10,
+    2
+   ],
+   "Forex": [
+    2,
+    5,
+    10,
+    1,
+    0.5,
+    1
+   ],
+   "Crypto": [
+    1,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "Bonds": [
+    2,
+    5,
+    3,
+    10,
+    1,
+    60
+   ]
+  },
+  "release": {
+   "version": "1.0",
+   "paused": false,
+   "stages": [
+    {
+     "name": "Internal",
+     "firms": "This installation",
+     "state": "Running"
+    },
+    {
+     "name": "Paper only",
+     "firms": "Pilot firms",
+     "state": "Planned"
+    },
+    {
+     "name": "First live",
+     "firms": "First live firm",
+     "state": "Planned"
+    },
+    {
+     "name": "Everyone",
+     "firms": "All approved firms",
+     "state": "Planned"
+    }
+   ]
+  },
+  "flags": [
+   {
+    "id": "ask-mobile",
+    "name": "Ask me first, on mobile",
+    "on": "Everyone",
+    "risk": "Low"
+   },
+   {
+    "id": "half-size",
+    "name": "Half size when methods disagree",
+    "on": "Off",
+    "risk": "High"
+   },
+   {
+    "id": "sell-opt",
+    "name": "Selling options",
+    "on": "Off",
+    "risk": "High"
+   }
+  ],
+  "feeds": [
+   {
+    "id": "Mock exchange",
+    "market": "All markets",
+    "rate": 0,
+    "age": 0,
+    "bad": 0,
+    "backup": "None",
+    "on": true
+   }
+  ]
+ },
+ "firm": {
+  "seq": 1,
+  "traders": [],
+  "tickets": [],
+  "approvals": [],
+  "policies": [],
+  "stopLog": [],
+  "stores": [
+   {
+    "id": "play",
+    "store": "Google Play",
+    "version": "1.0.0",
+    "state": "Not sent"
+   },
+   {
+    "id": "ios",
+    "store": "App Store",
+    "version": "1.0.0",
+    "state": "Not sent"
+   }
+  ],
+  "brand": {
+   "name": "Tarnwell",
+   "accent": "#6A2C70",
+   "corner": "Slightly rounded",
+   "theme": "Follow device",
+   "tagline": "Set your rules. Keep your limits.",
+   "support": "support@tarnwell.example",
+   "domain": "trade.tarnwell.example",
+   "from": "Tarnwell Trading",
+   "fromAddress": "alerts@tarnwell.example",
+   "store": "Automated trading with limits you control",
+   "minVersion": false,
+   "languages": [
+    "English"
+   ]
+  },
+  "published": {
+   "name": "Tarnwell",
+   "accent": "#6A2C70",
+   "at": 0
+  },
+  "product": {
+   "Buying options": true,
+   "Selling options": false,
+   "Fully automated": true,
+   "Ask me first": true,
+   "Signals only": true,
+   "Backtesting": true,
+   "Strategy settings": true,
+   "AI scoring": true,
+   "Mobile live trading": true
+  },
+  "charge": {
+   "Monthly plan": true,
+   "Share of profit": false
+  },
+  "firmStop": {
+   "level": 0,
+   "scope": "",
+   "at": 0,
+   "by": "",
+   "reason": ""
+  },
+  "countries": [
+   {
+    "id": "Australia",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "France",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Germany",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Ghana",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "India",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Japan",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Kenya",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Nigeria",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "Singapore",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "South Africa",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "United Arab Emirates",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "United Kingdom",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   },
+   {
+    "id": "United States",
+    "Equities": "Not allowed",
+    "Futures": "Not allowed",
+    "Options": "Not allowed",
+    "Forex": "Not allowed",
+    "Crypto": "Not allowed",
+    "Commodities": "Not allowed",
+    "Bonds": "Not allowed"
+   },
+   {
+    "id": "Other",
+    "Equities": "Paper",
+    "Futures": "Paper",
+    "Options": "Paper",
+    "Forex": "Paper",
+    "Crypto": "Paper",
+    "Commodities": "Paper",
+    "Bonds": "Paper"
+   }
+  ],
+  "offers": [
+   {
+    "id": "trend-breakout",
+    "version": "1.0",
+    "countries": [],
+    "cap": 300000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   },
+   {
+    "id": "range-return",
+    "version": "1.0",
+    "countries": [],
+    "cap": 250000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   },
+   {
+    "id": "session-momentum",
+    "version": "1.0",
+    "countries": [],
+    "cap": 200000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   },
+   {
+    "id": "volatility-fade",
+    "version": "1.0",
+    "countries": [],
+    "cap": 80000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   },
+   {
+    "id": "relative-value",
+    "version": "1.0",
+    "countries": [],
+    "cap": 100000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   },
+   {
+    "id": "options-buyer",
+    "version": "1.0",
+    "countries": [],
+    "cap": 50000000,
+    "state": "Not offered",
+    "result": "No data yet"
+   }
+  ],
+  "policy": {
+   "id": "RP-1",
+   "since": 0,
+   "defaults": {
+    "perTradePct": 0.5,
+    "perDayPct": 2,
+    "drawdownPct": 10,
+    "grossX": 1.5,
+    "marketPct": 55,
+    "maxOpen": 8,
+    "ordersPerSec": 4
+   },
+   "ceilings": {
+    "perTradePct": 1,
+    "perDayPct": 3,
+    "drawdownPct": 15,
+    "grossX": 3,
+    "marketPct": 60,
+    "maxOpen": 12,
+    "ordersPerSec": 8
+   }
+  },
+  "connections": [
+   {
+    "id": "mock",
+    "name": "Mock broker",
+    "markets": "All markets, no real orders",
+    "runs": "This server",
+    "reply": 0,
+    "state": "Healthy",
+    "keyChanged": 0,
+    "on": true
+   }
+  ],
+  "disclosures": [
+   {
+    "id": "risk-in",
+    "name": "Risk disclosure",
+    "country": "All",
+    "version": 1,
+    "state": "Active",
+    "starts": 0,
+    "legal": false,
+    "text": "Automated trading can lose money quickly. A stop-loss is not a guaranteed price.",
+    "by": "kiran"
+   },
+   {
+    "id": "opt-in",
+    "name": "Options risk",
+    "country": "All",
+    "version": 1,
+    "state": "Active",
+    "starts": 0,
+    "legal": false,
+    "text": "You can lose the full premium. Selling options can lose much more than the premium received.",
+    "by": "kiran"
+   },
+   {
+    "id": "auto",
+    "name": "Automated trading terms",
+    "country": "All",
+    "version": 1,
+    "state": "Active",
+    "starts": 0,
+    "legal": false,
+    "text": "Orders are sent automatically within the limits you set.",
+    "by": "kiran"
+   },
+   {
+    "id": "fees",
+    "name": "Fees and conflicts",
+    "country": "All",
+    "version": 1,
+    "state": "Active",
+    "starts": 0,
+    "legal": false,
+    "text": "This page lists every fee and how the firm is paid.",
+    "by": "kiran"
+   }
+  ]
+ }
+}
